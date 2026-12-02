@@ -80,6 +80,38 @@
   .sub{margin:8px 0 0; color:#d9e4d2; font-size:15px; line-height:1.45; max-width:560px}
   .sub strong{color:#fff}
 
+  /* ---------- Logo en el encabezado ---------- */
+  .brand-row{display:flex; align-items:center; gap:20px}
+  .logo-box{
+    flex:0 0 auto;
+    background:var(--cream);
+    border-radius:16px;
+    padding:8px 10px;
+    box-shadow:0 10px 24px rgba(0,0,0,.28);
+    line-height:0;
+  }
+  .logo-box img{width:190px; height:auto; display:block; border-radius:8px}
+  .brand-text{min-width:0}
+  @media (max-width:640px){
+    .brand-row{flex-direction:column; align-items:flex-start; gap:14px}
+    .logo-box{align-self:center}
+    .logo-box img{width:min(240px,72vw)}
+  }
+
+  /* ---------- Franja de horarios ---------- */
+  .schedule-strip{
+    background:linear-gradient(90deg, var(--yellow) 0%, var(--orange) 100%);
+    color:#231d05;
+    text-align:center;
+    padding:12px 16px 13px;
+    box-shadow:0 4px 14px rgba(22,56,38,.18);
+    position:relative; z-index:2;
+  }
+  .schedule-strip p{
+    margin:0; font-weight:800; font-size:clamp(16px,4.4vw,20px); line-height:1.35; letter-spacing:.01em;
+  }
+  .schedule-strip p + p{margin-top:2px}
+
   .search-wrap{margin-top:18px; max-width:680px}
   .search-box{
     display:flex; align-items:center; gap:10px;
@@ -318,9 +350,16 @@
 
 <header class="top">
   <div class="top-inner">
-    <p class="eyebrow">Catálogo · 99 productos · Orden alfabético</p>
-    <h1>Encuentra tu producto <span class="hand">en segundos</span></h1>
-    <p class="sub">Escribe <strong>aunque sea una palabra</strong> — por ejemplo <strong>fibra</strong>, <strong>escoba</strong> o <strong>lazo</strong> — y te muestro solo esos productos, con su foto y precio. <strong>Agrega al carrito</strong> y al terminar tu pedido llega por <strong>WhatsApp</strong>.</p>
+    <div class="brand-row">
+      <div class="logo-box">
+        <img src="assets/logo.jpeg" loading="lazy" decoding="async" alt="Distribuidora Arana Jarcería — Artículos de limpieza" width="1599" height="1066" />
+      </div>
+      <div class="brand-text">
+        <p class="eyebrow">Catálogo · 99 productos · Orden alfabético</p>
+        <h1>Encuentra tu producto <span class="hand">en segundos</span></h1>
+        <p class="sub">Escribe <strong>aunque sea una palabra</strong> — por ejemplo <strong>fibra</strong>, <strong>escoba</strong> o <strong>lazo</strong> — y te muestro solo esos productos, con su foto y precio. <strong>Agrega al carrito</strong> y al terminar tu pedido llega por <strong>WhatsApp</strong>.</p>
+      </div>
+    </div>
 
     <div class="contact-row">
       <a class="contact-btn" href="tel:+525540029829" target="_top" aria-label="Llamar al +52 55 4002 9829">
@@ -348,6 +387,11 @@
     </div>
   </div>
 </header>
+
+<div class="schedule-strip" role="note" aria-label="Días de pedidos y entregas">
+  <p>Se aceptan pedidos de sábado a miércoles</p>
+  <p>Entrega de pedidos de sábado a lunes</p>
+</div>
 
 <nav class="letters-bar" aria-label="Índice por letra">
   <div class="letters-inner" id="lettersBar">
