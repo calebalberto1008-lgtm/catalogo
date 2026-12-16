@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de pedidos — Distribuidora Arana</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#FFF6E0; color:#1c2b21; padding-bottom:110px; }
+  header { background:#0B3D2E; color:#FFF6E0; text-align:center; padding:18px 12px 14px; border-bottom:4px solid #E8B33C; }
+  header h1 { margin:0; font-size:22px; letter-spacing:.5px; }
+  header p { margin:4px 0 0; font-size:14px; color:#E8B33C; }
+  main { max-width:640px; margin:0 auto; padding:14px 12px; }
+  .card { background:#fff; border:1px solid #e5d9b8; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(11,61,46,.08); }
+  .card h2 { margin:0 0 8px; font-size:16px; color:#0B3D2E; }
+  .card p { margin:0 0 10px; font-size:14px; color:#4a5a4f; }
+  textarea { width:100%; min-height:90px; font-size:16px; padding:10px; border:1.5px solid #cbbd8f; border-radius:10px; font-family:inherit; }
+  .btn { display:inline-block; border:0; border-radius:10px; padding:13px 18px; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn-verde { background:#1F6B4F; color:#fff; width:100%; margin-top:10px; }
+  .btn-dorado { background:#E8B33C; color:#0B3D2E; width:100%; margin-top:10px; }
+  .btn-gris { background:#e9e2cc; color:#0B3D2E; width:100%; margin-top:10px; }
+  .fila { display:grid; grid-template-columns:64px 1fr 84px 34px; gap:8px; align-items:center; margin-bottom:10px; }
+  .fila input { font-size:16px; padding:11px 8px; border:1.5px solid #cbbd8f; border-radius:10px; width:100%; font-family:inherit; }
+  .fila .cant { text-align:center; }
+  .fila .imp { font-weight:700; text-align:right; font-size:15px; }
+  .fila .imp small { display:block; font-weight:400; color:#7a8a7e; font-size:12px; }
+  .quitar { background:#f3e9cf; border:0; border-radius:9px; height:42px; font-size:17px; color:#8a6d1f; cursor:pointer; }
+  .enc { display:grid; grid-template-columns:64px 1fr 84px 34px; gap:8px; font-size:12px; font-weight:700; color:#0B3D2E; text-transform:uppercase; margin-bottom:6px; }
+  .enc .der { text-align:right; }
+  .aviso { font-size:14px; color:#8a4b1f; margin-top:8px; min-height:18px; }
+  #barra-total { position:fixed; left:0; right:0; bottom:0; background:#0B3D2E; color:#FFF6E0; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); display:flex; justify-content:space-between; align-items:center; border-top:4px solid #E8B33C; }
+  #barra-total .etq { font-size:15px; letter-spacing:1px; }
+  #total { font-size:30px; font-weight:800; color:#E8B33C; }
+  footer { text-align:center; font-size:12px; color:#7a8a7e; padding:6px 12px 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DISTRIBUIDORA ARANA</h1>
+  <p>Calculadora de pedidos · 112 productos</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Pegar el pedido del cliente</h2>
+    <p>Copia el pedido que te llegó por WhatsApp, pégalo aquí y toca el botón. El total sale solo.</p>
+    <textarea id="pegado" placeholder="MI PEDIDO&#10;10 Fibra Nitram 2 pzs&#10;5 Lazo de plástico 15 mts"></textarea>
+    <button class="btn btn-verde" id="btn-pegar">Calcular total del pedido pegado</button>
+    <div class="aviso" id="aviso"></div>
+  </section>
+
+  <section class="card">
+    <h2>O arma el pedido a mano</h2>
+    <div class="enc"><span>Cant.</span><span>Producto</span><span class="der">Importe</span><span></span></div>
+    <div id="filas"></div>
+    <button class="btn btn-dorado" id="btn-agregar">+ Agregar producto</button>
+    <button class="btn btn-gris" id="btn-borrar">Borrar todo</button>
+  </section>
+  <footer>Precios del catálogo web · Precios sujetos a cambio sin previo aviso</footer>
+</main>
+<div id="barra-total"><span class="etq">TOTAL</span><span id="total">$0.00</span></div>
+<datalist id="productos"></datalist>
+
+<script>
+const PRODUCTOS = [{"n": "almohadillas cuadricolor", "p": 2.5}, {"n": "Aspas Oster", "p": 73.8}, {"n": "Atomizador Gusano Chico", "p": 7.8}, {"n": "Atomizador Gusano Grande", "p": 8.5}, {"n": "Banco plegable gde", "p": 86.5}, {"n": "Bandeja Económica", "p": 3.4}, {"n": "Bomba Pirem Mediana", "p": 21}, {"n": "Borla 3 pzs Grande Jalisciense", "p": 15.7}, {"n": "Bote para Basura circular d-9008 Yuliana", "p": 35}, {"n": "Botella de plástico osito", "p": 95.7}, {"n": "Calentador Eléctrico #6", "p": 24.9}, {"n": "Centella Chico", "p": 2.6}, {"n": "Centella Grande", "p": 3.8}, {"n": "Cepillo Block Perico", "p": 12.1}, {"n": "Cepillo Cepimex Lava Platos", "p": 13}, {"n": "Cepillo De Biberón c/esponja Pollito", "p": 7.2}, {"n": "Cepillo Manualito Olimpia", "p": 8}, {"n": "Cepillo plancha Perico", "p": 11.3}, {"n": "Cesta Katy Ferplast Grande", "p": 59.8}, {"n": "Cesto p/ropa con tapa Titán Contreras", "p": 79.5}, {"n": "Cesto para Basura c/tapa", "p": 35.2}, {"n": "Colador con Orejas de Plástico 22 CM", "p": 18.9}, {"n": "Colador con Orejas de Plástico 25CM", "p": 20.9}, {"n": "Colador Multiusos Roma", "p": 13}, {"n": "Cortador en Forma de Manzana", "p": 15}, {"n": "Cotonete en Tira C/20 pzs", "p": 24.2}, {"n": "Cotonete Nitram 200pzs", "p": 12.3}, {"n": "Cotonete Nitram 310 pzs", "p": 16.2}, {"n": "Cubeta #14 boniplas", "p": 17.5}, {"n": "Cubeta amaplastic #8", "p": 13}, {"n": "Cubeta Económica #12", "p": 13}, {"n": "Encendedor", "p": 11.8}, {"n": "Encendedor C/Repuesto", "p": 14.5}, {"n": "Escoba Alteza Rígida Chica A-20", "p": 45.1}, {"n": "Escoba Perico P-140", "p": 42}, {"n": "Escoba Perico P-200", "p": 48.3}, {"n": "Escobetilla Perico", "p": 10.2}, {"n": "Esponja Baño Animalitos Xtron", "p": 9}, {"n": "Esponja Espumin Rectangular Chica", "p": 4.2}, {"n": "Fibra Brillosa Grande", "p": 4.6}, {"n": "Fibra Brillosa Jumbo", "p": 10}, {"n": "Fibra Brillosa Mediana", "p": 3.5}, {"n": "Fibra c/Ajax Magic 100 pzs", "p": 105.2}, {"n": "Fibra con Esponja", "p": 5.6}, {"n": "Fibra con Sujetador Nitram", "p": 14.6}, {"n": "Fibra Monarca Negra Chica", "p": 4.9}, {"n": "Fibra Nitram 2 pzs", "p": 8.9}, {"n": "Fibra Nitram 5 pzs", "p": 8.9}, {"n": "Fibra Nitram Mega c/12 Pzs", "p": 81.5}, {"n": "Fibra P-96 caja c/12 pzs", "p": 182.4}, {"n": "Fibra Verde Monarca Gigante 3 pzas", "p": 9.7}, {"n": "Foco Lesso 9 Watts", "p": 6.4}, {"n": "Franela económica roja y gris", "p": 12.8}, {"n": "Fregon Espumin Tricolor C/3 pzs", "p": 8.1}, {"n": "Gancho Chico 3 Pericos", "p": 25}, {"n": "Gancho Grande 3 Pericos", "p": 25}, {"n": "Guantes Hultex", "p": 15}, {"n": "Jalador Jumbo 40 Cm", "p": 45.8}, {"n": "Jalador Perico", "p": 41}, {"n": "Jarra De Plástico 2 Litros", "p": 10.8}, {"n": "Jarra Maluma 4L c/cuchara colors Yuliana", "p": 33.6}, {"n": "Juego de 3 Cepillos P/Tenis", "p": 11.2}, {"n": "Juego de Coladeras Leon", "p": 24.2}, {"n": "Lazo de Cáñamo Delgado", "p": 7.6}, {"n": "Lazo de Cáñamo Grueso", "p": 19.5}, {"n": "Lazo de Plástico 10 mts", "p": 13.7}, {"n": "Lazo de Plástico 15 mts", "p": 20}, {"n": "Limpiavidrios Jumbo", "p": 46.5}, {"n": "Manta de Cielo Docena", "p": 101.2}, {"n": "Matamoscas Flexi c/25 pzs", "p": 72.8}, {"n": "Mechudo Perico PM-350", "p": 50.6}, {"n": "Microfibra 30x30 decorada Monteza", "p": 5.5}, {"n": "Microfibra Monteza 1x55", "p": 25.5}, {"n": "Microfibra Monteza 40x60", "p": 12.8}, {"n": "Mini contenedor Yuliana", "p": 33.9}, {"n": "Palillos Nitram 4pzs", "p": 15.9}, {"n": "Paquete de 10 Focos Chiyoda", "p": 52}, {"n": "Paquete de 50 Encendedores Ignitus", "p": 133}, {"n": "Paquete de Rastrillo Dorussa 10 pzs", "p": 21.1}, {"n": "Pastilla Mony Blue", "p": 13.4}, {"n": "Pega moscas TrampaMex", "p": 10.9}, {"n": "Pega Rata", "p": 27.9}, {"n": "Pila AA 24 PZS", "p": 25.2}, {"n": "Pila AAA 24 PZS", "p": 25.2}, {"n": "Pinza Económica 50 pzs", "p": 15.7}, {"n": "Polvo Labo", "p": 21}, {"n": "Quita Pelusa con Adhesivo y Repuesto", "p": 30}, {"n": "Rastrillo Nitram blíster 24pzs", "p": 121}, {"n": "Recipiente Alex 500 ml D\"Ángel", "p": 10.5}, {"n": "Recipiente flower #0 sólido 120ml", "p": 4.1}, {"n": "Recipiente flower #1 colors 250ml", "p": 13}, {"n": "Recipiente flower #2 colors 650ml", "p": 12}, {"n": "Recipiente flower 4pzs Yuliana", "p": 27.4}, {"n": "Recogedor de Mano Perico", "p": 16.5}, {"n": "Recogedor Económico Blanco", "p": 20.2}, {"n": "Recogedor Galvanizado Chico", "p": 28.4}, {"n": "Recipiente togo Snack duo 800 ml Yuliana", "p": 46.5}, {"n": "Set 4 herméticos yuliana", "p": 45}, {"n": "Silla chillona con tablero Yuliana", "p": 101.5}, {"n": "Tallon Clásico Oro y Plata", "p": 10.2}, {"n": "Taparrosca práctico #1 natural 160ml.", "p": 9.4}, {"n": "Taparrosca Práctico #6 650 ML", "p": 14.4}, {"n": "Taparrosca XL #1 Natural", "p": 16.9}, {"n": "Taparrosca XL #3 nat Yuliana", "p": 22.8}, {"n": "Tapón flor grande", "p": 13.6}, {"n": "Trapo de Cocina Económico", "p": 3.4}, {"n": "Vajilla Grecia 22 pzs mx-479 Yuliana", "p": 159}, {"n": "Vaso de Licuadora Plástico", "p": 68.6}, {"n": "Zacate Cuadricolor Grande", "p": 6.1}, {"n": "Zacate Cuadricolor Mini", "p": 3.8}, {"n": "Zacate Fashion Facial Doble", "p": 7.9}, {"n": "Zacate Royal plus", "p": 11.4}];
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const porNombre = {};
+PRODUCTOS.forEach(p => { porNombre[norm(p.n)] = p; });
+const dl = document.getElementById('productos');
+PRODUCTOS.forEach(p => { const o = document.createElement('option'); o.value = p.n; dl.appendChild(o); });
+const filasEl = document.getElementById('filas');
+const fmt = v => '$' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+function buscar(nombre) {
+  const clave = norm(nombre || '');
+  if (!clave) return null;
+  if (porNombre[clave]) return porNombre[clave];
+  // coincidencia parcial: el texto escrito contenido en el nombre o al revés
+  const cand = PRODUCTOS.filter(p => norm(p.n).includes(clave) || clave.includes(norm(p.n)));
+  return cand.length === 1 ? cand[0] : null;
+}
+
+function recalcular() {
+  let total = 0;
+  filasEl.querySelectorAll('.fila').forEach(f => {
+    const cant = parseFloat(f.querySelector('.cant').value) || 0;
+    const prod = buscar(f.querySelector('.prod').value);
+    const imp = f.querySelector('.imp');
+    if (prod && cant > 0) {
+      const sub = cant * prod.p;
+      total += sub;
+      imp.innerHTML = fmt(sub) + '<small>' + fmt(prod.p) + ' c/u</small>';
+    } else if (prod) {
+      imp.innerHTML = '<small>' + fmt(prod.p) + ' c/u</small>';
+    } else {
+      imp.textContent = '';
+    }
+  });
+  document.getElementById('total').textContent = fmt(total);
+}
+
+function agregarFila(cant, nombre) {
+  const f = document.createElement('div');
+  f.className = 'fila';
+  f.innerHTML = '<input class="cant" type="number" inputmode="numeric" min="0" placeholder="0">' +
+                '<input class="prod" type="text" list="productos" placeholder="Escribe el producto">' +
+                '<div class="imp"></div>' +
+                '<button class="quitar" title="Quitar">×</button>';
+  if (cant) f.querySelector('.cant').value = cant;
+  if (nombre) f.querySelector('.prod').value = nombre;
+  f.querySelectorAll('input').forEach(i => i.addEventListener('input', recalcular));
+  f.querySelector('.quitar').addEventListener('click', () => { f.remove(); recalcular(); });
+  filasEl.appendChild(f);
+  recalcular();
+  return f;
+}
+
+document.getElementById('btn-agregar').addEventListener('click', () => {
+  const f = agregarFila();
+  f.querySelector('.cant').focus();
+});
+document.getElementById('btn-borrar').addEventListener('click', () => {
+  filasEl.innerHTML = '';
+  document.getElementById('pegado').value = '';
+  document.getElementById('aviso').textContent = '';
+  for (let i = 0; i < 5; i++) agregarFila();
+  recalcular();
+});
+document.getElementById('btn-pegar').addEventListener('click', () => {
+  const texto = document.getElementById('pegado').value;
+  const aviso = document.getElementById('aviso');
+  const noEncontrados = [];
+  let agregados = 0;
+  texto.split(/\r?\n/).forEach(linea => {
+    const l = linea.trim();
+    if (!l || /^mi pedido$/i.test(l)) return;
+    const m = l.match(/^(\d+(?:\.\d+)?)\s*[xX]?\s+(.+)$/);
+    if (!m) { noEncontrados.push(l); return; }
+    const cant = parseFloat(m[1]);
+    const prod = buscar(m[2]);
+    if (prod) { agregarFila(cant, prod.n); agregados++; }
+    else noEncontrados.push(l);
+  });
+  // quitar filas vacías que queden de antes
+  filasEl.querySelectorAll('.fila').forEach(f => {
+    if (!f.querySelector('.cant').value && !f.querySelector('.prod').value) f.remove();
+  });
+  if (filasEl.children.length === 0) for (let i = 0; i < 5; i++) agregarFila();
+  recalcular();
+  aviso.textContent = noEncontrados.length
+    ? 'No encontré estos, revísalos: ' + noEncontrados.join(' · ')
+    : (agregados ? 'Listo, el total está hasta abajo.' : 'Pega primero el pedido en el cuadro.');
+});
+
+for (let i = 0; i < 5; i++) agregarFila();
+recalcular();
+</script>
+</body>
+</html>
